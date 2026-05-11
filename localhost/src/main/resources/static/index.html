@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Backend App</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f2f5; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 350px; margin: 10px; }
+        input { width: 90%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .tarea { display: flex; justify-content: space-between; padding: 5px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <h2>🚀 Mi Sistema Fullstack</h2>
+
+    <div class="card" id="loginSection">
+        <h3>Login</h3>
+        <input type="text" id="email" placeholder="Correo">
+        <input type="password" id="pass" placeholder="Contraseña">
+        <button onclick="login()">Entrar</button>
+        <p id="msg"></p>
+    </div>
+
+    <div class="card" id="todoSection" style="display:none;">
+        <h3>Mis Tareas</h3>
+        <input type="text" id="nuevaTarea" placeholder="Nueva tarea...">
+        <button onclick="agregarTarea()">Agregar</button>
+        <div id="listaTareas"></div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8080/api";
+        let userEmail = "";
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+
+            const res = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email, password })
+            });
+            const text = await res.text();
+            
+            if(text.includes("EXITOSO")) {
+                userEmail = email;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('todoSection').style.display = 'block';
+                cargarTareas();
+            } else {
+                document.getElementById('msg').innerText = text;
+            }
+        }
+
+        async function cargarTareas() {
+            const res = await fetch(`${API_URL}/tareas/${userEmail}`);
+            const tareas = await res.json();
+            const div = document.getElementById('listaTareas');
+            div.innerHTML = tareas.map(t => `
+                <div class="tarea">
+                    <span>${t.descripcion}</span>
+                    <button style="width:auto; background:red;" onclick="borrarTarea(${t.id})">x</button>
+                </div>
+            `).join('');
+        }
+
+        async function agregarTarea() {
+            const desc = document.getElementById('nuevaTarea').value;
+            await fetch(`${API_URL}/tareas`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ descripcion: desc, emailUsuario: userEmail, completada: false })
+            });
+            document.getElementById('nuevaTarea').value = '';
+            cargarTareas();
+        }
+
+        async function borrarTarea(id) {
+            await fetch(`${API_URL}/tareas/${id}`, { method: 'DELETE' });
+            cargarTareas();
+        }
+    </script>
+</body>
+</html>

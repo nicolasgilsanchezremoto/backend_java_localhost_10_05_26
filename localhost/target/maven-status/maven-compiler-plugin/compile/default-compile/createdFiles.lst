@@ -1,0 +1,6 @@
+backend_java\localhost\controller\AuthController.class
+backend_java\localhost\model\Tarea.class
+backend_java\localhost\LocalhostApplication.class
+backend_java\localhost\repository\TareaRepository.class
+backend_java\localhost\model\Usuario.class
+backend_java\localhost\repository\UsuarioRepository.class
